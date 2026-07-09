@@ -240,6 +240,5 @@ Sistem bertukar data menggunakan format JSON melalui topik-topik MQTT berikut:
 
 ---
 
-## 🛠️ Langkah Penggunaan & Pengujian
 
 
