@@ -104,6 +104,21 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .th-ok{font-family:var(--mono);font-size:.72rem;color:#86efac;margin-top:.5rem;display:none}
 .th-ok.show{display:block}
 
+/* TEMP THRESHOLD PANEL (mirrors distance panel, slimmer) */
+.tsp{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem}
+.tsp-visual{position:relative;height:40px;background:var(--surface2);border-radius:8px;overflow:hidden;margin:1rem 0 1.6rem;border:1px solid var(--border)}
+.tsp-seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.65rem;font-weight:600;transition:left .4s,width .4s}
+.tsp-seg.hujan{background:rgba(59,130,246,.20);color:#93c5fd}
+.tsp-seg.normal{background:rgba(34,197,94,.20);color:#86efac}
+.tsp-marker{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);transition:left .4s}
+.tsp-marker-lbl{position:absolute;bottom:-18px;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--accent);white-space:nowrap}
+.tsp-row{display:flex;gap:.6rem;align-items:flex-end}
+.tsp-field{flex:1}
+.tsp-field label{font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.06em;margin-bottom:.3rem;display:block}
+.tsp-field input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:.45rem .65rem;font-family:var(--mono);font-size:.82rem;outline:none;transition:border-color .2s}
+.tsp-field input:focus{border-color:var(--accent)}
+.tsp-field input.err{border-color:var(--red)}
+
 /* LOG */
 .lp{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .lh{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
@@ -224,80 +239,127 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
     </div>
   </div>
 
-  <!-- THRESHOLD CONTROLLER -->
-  <p class="slabel">Konfigurasi Threshold Jarak</p>
-  <div class="tp mb-4">
-    <div class="row align-items-start g-3">
-      <div class="col-lg-7">
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">
-          Threshold mendefinisikan batas jarak (cm) antar level air. Semakin kecil jarak = air semakin tinggi.<br>
-          Wajib: <code style="color:#93c5fd">TH1 &gt; TH2 &gt; TH3 &gt; 0</code>. Nilai dikirim ke ESP32 dan berlaku langsung.
-        </p>
+  <!-- THRESHOLD CONTROLLER: JARAK + SUHU -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <p class="slabel">Konfigurasi Threshold Jarak</p>
+      <div class="tp h-100">
+        <div class="row align-items-start g-3">
+          <div class="col-lg-7">
+            <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">
+              Threshold mendefinisikan batas jarak (cm) antar level air. Semakin kecil jarak = air semakin tinggi.<br>
+              Wajib: <code style="color:#93c5fd">TH1 &gt; TH2 &gt; TH3 &gt; 0</code>. Nilai dikirim ke ESP32 dan berlaku langsung.
+            </p>
 
-        <!-- Visual bar threshold -->
-        <div class="th-visual" id="thVisual">
-          <div class="th-seg s0" id="seg0">L0 Aman</div>
-          <div class="th-seg s1" id="seg1">L1</div>
-          <div class="th-seg s2" id="seg2">L2</div>
-          <div class="th-seg s3" id="seg3">L3</div>
-          <div class="th-marker" id="mk1"><span class="th-marker-lbl" id="mk1lbl">TH1</span></div>
-          <div class="th-marker" id="mk2"><span class="th-marker-lbl" id="mk2lbl">TH2</span></div>
-          <div class="th-marker" id="mk3"><span class="th-marker-lbl" id="mk3lbl">TH3</span></div>
-        </div>
-        <div style="height:22px"></div>
+            <!-- Visual bar threshold -->
+            <div class="th-visual" id="thVisual">
+              <div class="th-seg s0" id="seg0">L0 Aman</div>
+              <div class="th-seg s1" id="seg1">L1</div>
+              <div class="th-seg s2" id="seg2">L2</div>
+              <div class="th-seg s3" id="seg3">L3</div>
+              <div class="th-marker" id="mk1"><span class="th-marker-lbl" id="mk1lbl">TH1</span></div>
+              <div class="th-marker" id="mk2"><span class="th-marker-lbl" id="mk2lbl">TH2</span></div>
+              <div class="th-marker" id="mk3"><span class="th-marker-lbl" id="mk3lbl">TH3</span></div>
+            </div>
+            <div style="height:22px"></div>
 
-        <!-- Input fields -->
-        <div class="th-input-row">
-          <div class="th-field">
-            <label>TH1 — Level 0→1 (cm)</label>
-            <input type="number" id="iTH1" step="0.1" min="0.1" placeholder="11.53"/>
-            <div class="th-desc">Jarak &gt; TH1 → Aman</div>
+            <!-- Input fields -->
+            <div class="th-input-row">
+              <div class="th-field">
+                <label>TH1 — Level 0→1 (cm)</label>
+                <input type="number" id="iTH1" step="0.1" min="0.1" placeholder="11.53"/>
+                <div class="th-desc">Jarak &gt; TH1 → Aman</div>
+              </div>
+              <div class="th-field">
+                <label>TH2 — Level 1→2 (cm)</label>
+                <input type="number" id="iTH2" step="0.1" min="0.1" placeholder="5.76"/>
+                <div class="th-desc">TH2 &lt; jarak ≤ TH1 → Waspada</div>
+              </div>
+              <div class="th-field">
+                <label>TH3 — Level 2→3 (cm)</label>
+                <input type="number" id="iTH3" step="0.1" min="0.01" placeholder="1.00"/>
+                <div class="th-desc">Jarak ≤ TH3 → Bahaya</div>
+              </div>
+            </div>
+
+            <div class="th-err" id="thErr"><i class="bi bi-x-circle"></i> <span id="thErrMsg"></span></div>
+            <div class="th-ok"  id="thOk"><i class="bi bi-check-circle"></i> Threshold berhasil dikirim ke perangkat.</div>
+
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button class="btn-action btn-apply" onclick="applyThreshold()">
+                <i class="bi bi-send-fill"></i> Terapkan ke Perangkat
+              </button>
+              <button class="btn-action" onclick="resetThreshold()">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset Default
+              </button>
+            </div>
           </div>
-          <div class="th-field">
-            <label>TH2 — Level 1→2 (cm)</label>
-            <input type="number" id="iTH2" step="0.1" min="0.1" placeholder="5.76"/>
-            <div class="th-desc">TH2 &lt; jarak ≤ TH1 → Waspada</div>
-          </div>
-          <div class="th-field">
-            <label>TH3 — Level 2→3 (cm)</label>
-            <input type="number" id="iTH3" step="0.1" min="0.01" placeholder="1.00"/>
-            <div class="th-desc">Jarak ≤ TH3 → Bahaya</div>
-          </div>
-        </div>
 
-        <div class="th-err" id="thErr"><i class="bi bi-x-circle"></i> <span id="thErrMsg"></span></div>
-        <div class="th-ok"  id="thOk"><i class="bi bi-check-circle"></i> Threshold berhasil dikirim ke perangkat.</div>
+          <div class="col-lg-5">
+            <p class="slabel mb-2">Nilai Aktif di Perangkat</p>
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:1rem">
+              <table style="width:100%;font-family:var(--mono);font-size:.78rem;border-collapse:collapse">
+                <tr><td style="color:var(--muted);padding:.3rem 0">TH1 (Level 0→1)</td><td style="color:var(--text);text-align:right"><span id="dTH1">--</span> cm</td></tr>
+                <tr><td style="color:var(--muted);padding:.3rem 0;border-top:1px solid var(--border)">TH2 (Level 1→2)</td><td style="color:var(--text);text-align:right;border-top:1px solid var(--border)"><span id="dTH2">--</span> cm</td></tr>
+                <tr><td style="color:var(--muted);padding:.3rem 0;border-top:1px solid var(--border)">TH3 (Level 2→3)</td><td style="color:var(--text);text-align:right;border-top:1px solid var(--border)"><span id="dTH3">--</span> cm</td></tr>
+              </table>
+              <div style="margin-top:.75rem;font-size:.7rem;color:var(--muted)">
+                <i class="bi bi-info-circle"></i> Nilai ini di-publish ESP32 saat boot dan setiap kali threshold berubah.
+              </div>
+            </div>
 
-        <div class="d-flex gap-2 mt-3 flex-wrap">
-          <button class="btn-action btn-apply" onclick="applyThreshold()">
-            <i class="bi bi-send-fill"></i> Terapkan ke Perangkat
-          </button>
-          <button class="btn-action" onclick="resetThreshold()">
-            <i class="bi bi-arrow-counterclockwise"></i> Reset Default
-          </button>
+            <p class="slabel mt-3 mb-2">Panduan Level</p>
+            <div style="font-size:.76rem;color:var(--muted);display:flex;flex-direction:column;gap:.4rem">
+              <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#64748b;margin-right:.4rem"></span>Level 0 — Jarak &gt; TH1 → Tidak ada air</div>
+              <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--green);margin-right:.4rem"></span>Level 1 — TH2 &lt; jarak ≤ TH1 → LED Hijau</div>
+              <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--yellow);margin-right:.4rem"></span>Level 2 — TH3 &lt; jarak ≤ TH2 → LED Kuning + Alarm</div>
+              <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--red);margin-right:.4rem"></span>Level 3 — Jarak ≤ TH3 → Semua LED + Buzzer</div>
+            </div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div class="col-lg-5">
-        <p class="slabel mb-2">Nilai Aktif di Perangkat</p>
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:1rem">
-          <table style="width:100%;font-family:var(--mono);font-size:.78rem;border-collapse:collapse">
-            <tr><td style="color:var(--muted);padding:.3rem 0">TH1 (Level 0→1)</td><td style="color:var(--text);text-align:right"><span id="dTH1">--</span> cm</td></tr>
-            <tr><td style="color:var(--muted);padding:.3rem 0;border-top:1px solid var(--border)">TH2 (Level 1→2)</td><td style="color:var(--text);text-align:right;border-top:1px solid var(--border)"><span id="dTH2">--</span> cm</td></tr>
-            <tr><td style="color:var(--muted);padding:.3rem 0;border-top:1px solid var(--border)">TH3 (Level 2→3)</td><td style="color:var(--text);text-align:right;border-top:1px solid var(--border)"><span id="dTH3">--</span> cm</td></tr>
-          </table>
-          <div style="margin-top:.75rem;font-size:.7rem;color:var(--muted)">
-            <i class="bi bi-info-circle"></i> Nilai ini di-publish ESP32 saat boot dan setiap kali threshold berubah.
+    <!-- TEMP THRESHOLD PANEL (BARU) -->
+    <div class="col-lg-4">
+      <p class="slabel">Konfigurasi Threshold Suhu</p>
+      <div class="tsp h-100 d-flex flex-column">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem">
+          Batas suhu (°C) penentu mode sistem. Suhu &lt; threshold → mode <b style="color:#93c5fd">HUJAN</b>, selain itu → <b style="color:#86efac">NORMAL</b>.
+        </p>
+
+        <div class="tsp-visual" id="tspVisual">
+          <div class="tsp-seg hujan" id="tsSegHujan">HUJAN</div>
+          <div class="tsp-seg normal" id="tsSegNormal">NORMAL</div>
+          <div class="tsp-marker" id="tsMarker"><span class="tsp-marker-lbl" id="tsMarkerLbl">25.0°C</span></div>
+        </div>
+
+        <div class="tsp-row mb-2">
+          <div class="tsp-field">
+            <label>Threshold Suhu (°C)</label>
+            <input type="number" id="iTSuhu" step="0.1" min="0" max="60" placeholder="25.0"/>
+          </div>
+          <button class="btn-action btn-apply" onclick="applyTempThreshold()" style="height:38px">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+
+        <div class="th-err" id="tsErr"><i class="bi bi-x-circle"></i> <span id="tsErrMsg"></span></div>
+        <div class="th-ok"  id="tsOk"><i class="bi bi-check-circle"></i> Threshold suhu dikirim.</div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.75rem 1rem;margin-top:.75rem">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:.78rem">
+            <span style="color:var(--muted)">Nilai Aktif</span>
+            <span id="dTSuhu">--</span>
+          </div>
+          <div style="font-size:.68rem;color:var(--muted);margin-top:.4rem">
+            <i class="bi bi-info-circle"></i> Di-broadcast ESP32 saat boot & setiap kali diubah.
           </div>
         </div>
 
-        <p class="slabel mt-3 mb-2">Panduan Level</p>
-        <div style="font-size:.76rem;color:var(--muted);display:flex;flex-direction:column;gap:.4rem">
-          <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#64748b;margin-right:.4rem"></span>Level 0 — Jarak &gt; TH1 → Tidak ada air</div>
-          <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--green);margin-right:.4rem"></span>Level 1 — TH2 &lt; jarak ≤ TH1 → LED Hijau</div>
-          <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--yellow);margin-right:.4rem"></span>Level 2 — TH3 &lt; jarak ≤ TH2 → LED Kuning + Alarm</div>
-          <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--red);margin-right:.4rem"></span>Level 3 — Jarak ≤ TH3 → Semua LED + Buzzer</div>
-        </div>
+        <button class="btn-action mt-2" onclick="resetTempThreshold()">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset Default (25.0°C)
+        </button>
       </div>
     </div>
   </div>
@@ -319,11 +381,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 <script>
 /* ── CONFIG ── */
 const BROKER = 'wss://tugas-sam:hAbkxRaWAGqvp4W4@tugas-sam.cloud.shiftr.io/mqtt';
-const T_SENSOR    = 'banjir/sensor';
-const T_STATUS    = 'banjir/status';
-const T_CONFIG    = 'banjir/config';
-const T_COMMAND   = 'banjir/command';
-const T_THRESHOLD = 'banjir/threshold';
+const T_SENSOR       = 'banjir/sensor';
+const T_STATUS       = 'banjir/status';
+const T_CONFIG       = 'banjir/config';
+const T_COMMAND      = 'banjir/command';
+const T_THRESHOLD    = 'banjir/threshold';
+/* --- TAMBAHAN BARU: topic threshold suhu (sesuai firmware) --- */
+const T_THRESHOLD_SUHU = 'banjir/threshold_suhu';
+const T_CONFIG_SUHU     = 'banjir/config_suhu';
 
 /* Token ini HARUS sama persis dengan COMMAND_TOKEN di firmware ESP32,
    supaya perintah mute/unmute dari web ini diterima oleh alat. */
@@ -333,6 +398,7 @@ const COMMAND_TOKEN = 'Bnjr2026!x9Qz';
 let client = null, connected = false;
 let curLevel = 0, curMode = 'NORMAL';
 let devTH1 = 11.53, devTH2 = 5.76, devTH3 = 1.0;
+let devTSuhu = 25.0; // TAMBAHAN BARU: threshold suhu aktif di device
 
 /* ── MQTT ── */
 function connectMQTT() {
@@ -343,7 +409,7 @@ function connectMQTT() {
   client.on('connect', () => {
     connected = true; setConn(true); setCmdButtons(true);
     addLog('Terhubung ke broker MQTT (WSS/TLS)', 's');
-    [T_SENSOR, T_STATUS, T_CONFIG].forEach(t => client.subscribe(t, {qos:1}));
+    [T_SENSOR, T_STATUS, T_CONFIG, T_CONFIG_SUHU].forEach(t => client.subscribe(t, {qos:1}));
   });
   client.on('reconnect', () => { setConn(false); addLog('Mencoba menyambung ulang...','w'); });
   client.on('close', () => { connected=false; setConn(false); setCmdButtons(false); });
@@ -352,9 +418,10 @@ function connectMQTT() {
   client.on('message', (topic, msg) => {
     try {
       const p = JSON.parse(msg.toString());
-      if (topic === T_SENSOR)  handleSensor(p);
-      if (topic === T_STATUS)  handleStatus(p);
-      if (topic === T_CONFIG)  handleConfig(p);
+      if (topic === T_SENSOR)       handleSensor(p);
+      if (topic === T_STATUS)       handleStatus(p);
+      if (topic === T_CONFIG)       handleConfig(p);
+      if (topic === T_CONFIG_SUHU)  handleConfigSuhu(p); // TAMBAHAN BARU
     } catch(e) { addLog('Parse error: '+e.message,'w'); }
   });
 }
@@ -414,6 +481,18 @@ function handleConfig(d) {
   addLog(`Config sync dari device: TH1=${t1} TH2=${t2} TH3=${t3}`, 's');
 }
 
+/* --- TAMBAHAN BARU: handler config threshold suhu dari device --- */
+function handleConfigSuhu(d) {
+  const t = parseFloat(d.suhuTh);
+  if (isNaN(t)) return;
+  devTSuhu = t;
+  set('dTSuhu', t.toFixed(1) + ' °C');
+  const iT = document.getElementById('iTSuhu');
+  if (!iT.value) iT.value = t;
+  updateTspVisual(t);
+  addLog(`Config suhu sync dari device: ${t.toFixed(1)}°C`, 's');
+}
+
 /* ── GAUGE ── */
 const gMeta = [
   {h:'18%', bg:'#1e293b', desc:'Level 0 — Tidak ada air'},
@@ -470,7 +549,27 @@ function styleMark(id, pos, lbl){
   el.querySelector('.th-marker-lbl').textContent=lbl;
 }
 
-/* ── THRESHOLD APPLY ── */
+/* --- TAMBAHAN BARU: visual bar threshold suhu ---
+   Skala tetap 0–45°C supaya posisi marker konsisten & mudah dibaca. */
+function updateTspVisual(tSuhu) {
+  const MIN = 0, MAX = 45;
+  const pct = Math.max(0, Math.min(100, ((tSuhu - MIN) / (MAX - MIN)) * 100));
+  // HUJAN = suhu < threshold → segmen kiri (dari 0 sampai posisi marker)
+  const hujanEl  = document.getElementById('tsSegHujan');
+  const normalEl = document.getElementById('tsSegNormal');
+  hujanEl.style.left = '0%';
+  hujanEl.style.width = pct + '%';
+  hujanEl.style.display = pct > 3 ? 'flex' : 'none';
+  normalEl.style.left = pct + '%';
+  normalEl.style.width = (100 - pct) + '%';
+  normalEl.style.display = (100 - pct) > 3 ? 'flex' : 'none';
+
+  const marker = document.getElementById('tsMarker');
+  marker.style.left = pct + '%';
+  document.getElementById('tsMarkerLbl').textContent = tSuhu.toFixed(1) + '°C';
+}
+
+/* ── THRESHOLD APPLY (JARAK) ── */
 function applyThreshold() {
   const t1=parseFloat(document.getElementById('iTH1').value);
   const t2=parseFloat(document.getElementById('iTH2').value);
@@ -515,7 +614,44 @@ function showThErr(msg){
   document.getElementById('thErr').classList.add('show');
 }
 
-// Live preview threshold visual as user types
+/* --- TAMBAHAN BARU: apply / reset threshold suhu --- */
+function applyTempThreshold() {
+  const t = parseFloat(document.getElementById('iTSuhu').value);
+  const errEl = document.getElementById('tsErr');
+  const okEl  = document.getElementById('tsOk');
+  errEl.classList.remove('show'); okEl.classList.remove('show');
+  document.getElementById('iTSuhu').classList.remove('err');
+
+  if (isNaN(t)) { showTsErr('Isi threshold suhu dengan angka.'); return; }
+  if (t < 0 || t > 60) {
+    showTsErr('Threshold suhu harus di antara 0–60°C.');
+    document.getElementById('iTSuhu').classList.add('err');
+    return;
+  }
+  if (!connected) { showTsErr('Tidak terhubung ke broker MQTT.'); return; }
+
+  const payload = JSON.stringify({ suhuTh: t, token: COMMAND_TOKEN });
+  client.publish(T_THRESHOLD_SUHU, payload, {qos:1});
+  updateTspVisual(t);
+  okEl.classList.add('show');
+  addLog(`Threshold suhu dikirim: ${t}°C`, 's');
+  setTimeout(()=>okEl.classList.remove('show'), 4000);
+}
+
+function resetTempThreshold() {
+  document.getElementById('iTSuhu').value = 25.0;
+  document.getElementById('iTSuhu').classList.remove('err');
+  document.getElementById('tsErr').classList.remove('show');
+  updateTspVisual(25.0);
+  addLog('Threshold suhu input direset ke default (belum dikirim)', 'w');
+}
+
+function showTsErr(msg){
+  document.getElementById('tsErrMsg').textContent = msg;
+  document.getElementById('tsErr').classList.add('show');
+}
+
+// Live preview threshold visual as user types (JARAK)
 ['iTH1','iTH2','iTH3'].forEach(id=>{
   document.getElementById(id).addEventListener('input',()=>{
     const t1=parseFloat(document.getElementById('iTH1').value)||devTH1;
@@ -523,6 +659,12 @@ function showThErr(msg){
     const t3=parseFloat(document.getElementById('iTH3').value)||devTH3;
     if(t1>t2&&t2>t3&&t3>0) updateThVisual(t1,t2,t3);
   });
+});
+
+// Live preview threshold visual as user types (SUHU) — TAMBAHAN BARU
+document.getElementById('iTSuhu').addEventListener('input', () => {
+  const t = parseFloat(document.getElementById('iTSuhu').value);
+  if (!isNaN(t) && t >= 0 && t <= 60) updateTspVisual(t);
 });
 
 /* ── COMMAND ──
@@ -559,6 +701,7 @@ function clearLog(){document.getElementById('logBody').innerHTML='';addLog('Log 
 /* ── INIT ── */
 setCmdButtons(false);
 updateThVisual(devTH1, devTH2, devTH3);
+updateTspVisual(devTSuhu); // TAMBAHAN BARU
 connectMQTT();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
