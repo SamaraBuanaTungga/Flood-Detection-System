@@ -203,8 +203,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
         <div class="gauge-bars">
           <div class="gbar" id="bar0" data-label="Aman" style="height:20%;background:#1e293b"></div>
           <div class="gbar" id="bar1" data-label="Waspada" style="height:20%;background:#1e293b"></div>
-          <div class="gbar" id="bar2" data-label="Siaga" style="height:20%;background:#1e293b"></div>
-          <div class="gbar" id="bar3" data-label="Bahaya" style="height:20%;background:#1e293b"></div>
+          <div class="gbar" id="bar2" data-label="Bahaya" style="height:20%;background:#1e293b"></div>
         </div>
         <div class="gauge-desc" id="gaugeDesc">Menunggu data...</div>
       </div>
@@ -253,7 +252,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 
             <!-- Visual bar threshold -->
             <div class="th-visual" id="thVisual">
-              <div class="th-seg s0" id="seg0">L0 Aman</div>
               <div class="th-seg s1" id="seg1">L1</div>
               <div class="th-seg s2" id="seg2">L2</div>
               <div class="th-seg s3" id="seg3">L3</div>
@@ -310,7 +308,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 
             <p class="slabel mt-3 mb-2">Panduan Level</p>
             <div style="font-size:.76rem;color:var(--muted);display:flex;flex-direction:column;gap:.4rem">
-              <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#64748b;margin-right:.4rem"></span>Level 0 — Jarak &gt; TH1 → Tidak ada air</div>
               <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--green);margin-right:.4rem"></span>Level 1 — TH2 &lt; jarak ≤ TH1 → LED Hijau</div>
               <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--yellow);margin-right:.4rem"></span>Level 2 — TH3 &lt; jarak ≤ TH2 → LED Kuning + Alarm</div>
               <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--red);margin-right:.4rem"></span>Level 3 — Jarak ≤ TH3 → Semua LED + Buzzer</div>
@@ -495,18 +492,25 @@ function handleConfigSuhu(d) {
 
 /* ── GAUGE ── */
 const gMeta = [
-  {h:'18%', bg:'#1e293b', desc:'Level 0 — Tidak ada air'},
-  {h:'44%', bg:'#22c55e', desc:'Level 1 — Rendah, aman'},
-  {h:'72%', bg:'#eab308', desc:'Level 2 — Sedang, waspada'},
-  {h:'100%',bg:'#ef4444', desc:'Level 3 — Tinggi, bahaya!'}
+  {h:'25%', bg:'#22c55e', desc:'Aman — tidak ada air / level rendah'},
+  {h:'62%', bg:'#eab308', desc:'Waspada — level air sedang'},
+  {h:'100%',bg:'#ef4444', desc:'Bahaya — level air tinggi!'}
 ];
+/* Level mentah dari sensor tetap 0-3 (4 level), tapi ditampilkan
+   sebagai 3 kategori: 0→Aman, 1→Waspada, 2 dan 3→Bahaya. */
+function levelToCategory(lv) {
+  if (lv <= 0) return 0;
+  if (lv === 1) return 1;
+  return 2; // level 2 & 3 sama-sama Bahaya
+}
 function updateGauge(lv) {
-  for(let i=0;i<=3;i++){
+  const cat = levelToCategory(lv);
+  for(let i=0;i<=2;i++){
     const b=document.getElementById('bar'+i);
-    if(i<=lv){b.style.height=gMeta[i].h;b.style.background=gMeta[i].bg;}
+    if(i<=cat){b.style.height=gMeta[i].h;b.style.background=gMeta[i].bg;}
     else{b.style.height='18%';b.style.background='#1e293b';}
   }
-  set('gaugeDesc', gMeta[lv]?.desc || '--');
+  set('gaugeDesc', gMeta[cat]?.desc || '--');
 }
 
 /* ── LEDS ── */
@@ -521,22 +525,23 @@ function setLED(id,on,cls){
 }
 
 /* ── THRESHOLD VISUAL ──
-   Bar digambar dari kiri (jarak kecil = bahaya) ke kanan (jarak besar = aman). */
+   Bar digambar dari kiri (L1/Aman) ke kanan (L3/Bahaya).
+   Level 0 tidak ditampilkan sebagai segmen terpisah (tidak dipakai);
+   area di luar TH1 melebur ke dalam segmen L1 (Aman) di sisi kiri. */
 function updateThVisual(th1, th2, th3) {
   const maxCm = th1 * 1.12;
   const pct = v => Math.max(0, Math.min(100, (v / maxCm) * 100));
 
   const p1 = pct(th1), p2 = pct(th2), p3 = pct(th3);
-  const s3w = p3, s2w = p2 - p3, s1w = p1 - p2, s0w = 100 - p1;
+  const s3w = p3, s2w = p2 - p3, s1w = 100 - p2; // s1 menyerap sisa area (dulu milik L0)
 
-  styleSegment('seg3', 0,                s3w);
-  styleSegment('seg2', s3w,              s2w);
-  styleSegment('seg1', s3w + s2w,        s1w);
-  styleSegment('seg0', s3w + s2w + s1w,  s0w);
+  styleSegment('seg1', 0,             s1w);
+  styleSegment('seg2', s1w,           s2w);
+  styleSegment('seg3', s1w + s2w,     s3w);
 
-  styleMark('mk1', p3,               'TH3 ' + th3 + 'cm');
-  styleMark('mk2', p3 + s2w,         'TH2 ' + th2 + 'cm');
-  styleMark('mk3', p3 + s2w + s1w,   'TH1 ' + th1 + 'cm');
+  styleMark('mk1', 100 - p3,   'TH3 ' + th3 + 'cm');
+  styleMark('mk2', 100 - p2,   'TH2 ' + th2 + 'cm');
+  styleMark('mk3', 0,          'TH1 ' + th1 + 'cm');
 }
 function styleSegment(id, left, width){
   const el=document.getElementById(id);
