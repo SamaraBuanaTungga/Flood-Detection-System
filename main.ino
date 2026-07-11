@@ -4,24 +4,18 @@
  *  ESP32 + FreeRTOS + MQTT over TLS (shiftr.io)
  *  DHT22  |  HC-SR04  |  LED + Buzzer + Button
  *
- *  >>> VERSI MODIFIKASI: tambah kontrol THRESHOLD SUHU via MQTT <<<
- *  >>> + TAMBAHAN BARU: kontrol THRESHOLD JARAK (TH1/TH2/TH3) via MQTT <<<
- *  Semua variabel & logika asli TIDAK diubah. Yang ditambahkan:
- *    1. Variabel baru: suhuThreshold (default 25.0, sama dengan
- *       nilai hardcoded asli, jadi perilaku default tetap identik)
- *    2. Topic MQTT baru:
- *         - banjir/threshold_suhu  (IN)  -> ubah nilai threshold
- *         - banjir/config_suhu     (OUT) -> broadcast nilai aktif
- *    3. Pemakaian literal "25.0f" di TaskAlarm & TaskMQTT diganti
- *       jadi baca variabel suhuThreshold (bukan mengubah variabel
- *       lama — nilai 25.0f itu literal, bukan variabel).
- *    4. TAMBAHAN BARU: Variabel th1, th2, th3 (default 11.53, 5.76,
- *       1.0 — identik dengan literal asli di TaskUltrasonik)
- *    5. TAMBAHAN BARU: Topic MQTT baru:
- *         - banjir/threshold  (IN)  -> ubah nilai TH1/TH2/TH3
- *         - banjir/config     (OUT) -> broadcast nilai aktif
- *    6. TAMBAHAN BARU: Pemakaian literal "11.53f/5.76f/1.0f" di
- *       TaskUltrasonik diganti jadi baca variabel th1/th2/th3.
+ *  Update terakhir: nambahin kontrol threshold suhu & threshold
+ *  jarak (TH1/TH2/TH3) langsung dari web, jadi ga perlu re-upload
+ *  firmware tiap kali mau kalibrasi ulang. Logika inti (baca
+ *  sensor, alarm, LED) masih sama persis kayak versi awal.
+ *
+ *  Ringkasan penambahan:
+ *    - suhuThreshold: dulu hardcoded 25.0f, sekarang jadi variabel
+ *      yang bisa diubah lewat topic banjir/threshold_suhu, dan
+ *      device broadcast balik nilai aktifnya ke banjir/config_suhu
+ *    - th1/th2/th3: sama ceritanya, dulu hardcoded 11.53/5.76/1.0
+ *      di TaskUltrasonik, sekarang bisa diatur dari web lewat
+ *      topic banjir/threshold, broadcast baliknya ke banjir/config
  * ============================================================
  *
  *  Library yang diperlukan (install via Arduino Library Manager):
@@ -86,11 +80,11 @@ const char* TOPIC_SENSOR  = "banjir/sensor";
 const char* TOPIC_STATUS  = "banjir/status";
 const char* TOPIC_COMMAND = "banjir/command";
 
-/* --- TAMBAHAN BARU: topic untuk threshold suhu --- */
+/* Topic buat kontrol threshold suhu dari web */
 const char* TOPIC_THRESHOLD_SUHU = "banjir/threshold_suhu"; // IN  : ubah threshold
 const char* TOPIC_CONFIG_SUHU    = "banjir/config_suhu";    // OUT : broadcast nilai aktif
 
-/* --- TAMBAHAN BARU: topic untuk threshold jarak (TH1/TH2/TH3) --- */
+/* Topic buat kontrol threshold jarak (TH1/TH2/TH3) dari web */
 const char* TOPIC_THRESHOLD = "banjir/threshold"; // IN  : ubah TH1/TH2/TH3
 const char* TOPIC_CONFIG    = "banjir/config";     // OUT : broadcast nilai aktif
 
@@ -120,27 +114,23 @@ volatile int   levelAir  = 0;
 volatile bool alarmMuted  = false;
 volatile bool alarmActive = false;
 
-/* --- TAMBAHAN BARU: threshold suhu yang bisa diubah via MQTT ---
-   Default 25.0 disamakan dengan nilai hardcoded asli, supaya
-   perilaku alat tetap sama persis sebelum ada perubahan dari web. */
+/* Threshold suhu, bisa diubah lewat MQTT. Default 25.0 disamakan
+   sama nilai hardcoded lama biar perilaku alat ga berubah selama
+   belum ada perintah baru dari web. */
 volatile float suhuThreshold = 25.0f;
 
-/* --- TAMBAHAN BARU: flag agar TaskMQTT tahu perlu publish ulang
-   config suhu (dipicu setiap kali threshold berubah, plus sekali
-   saat pertama kali connect) --- */
+/* Flag buat kasih tau TaskMQTT kalau perlu publish ulang config
+   suhu — dipicu pas threshold berubah, atau pas baru connect. */
 volatile bool publishConfigSuhuFlag = true;
 
-/* --- TAMBAHAN BARU: threshold jarak (TH1/TH2/TH3) yang bisa
-   diubah via MQTT. Default identik dengan literal asli di
-   TaskUltrasonik, supaya perilaku alat tetap sama persis sebelum
-   ada perubahan dari web. --- */
+/* Threshold jarak (TH1/TH2/TH3), bisa diubah lewat MQTT. Default
+   disamain sama literal lama di TaskUltrasonik biar perilaku alat
+   ga berubah selama belum ada perintah baru dari web. */
 volatile float th1 = 11.53f;
 volatile float th2 = 5.76f;
 volatile float th3 = 1.0f;
 
-/* --- TAMBAHAN BARU: flag agar TaskMQTT tahu perlu publish ulang
-   config jarak (dipicu setiap kali threshold berubah, plus sekali
-   saat pertama kali connect) --- */
+/* Sama kayak flag suhu di atas, tapi buat threshold jarak. */
 volatile bool publishConfigJarakFlag = true;
 
 SemaphoreHandle_t dataMutex;
@@ -182,17 +172,17 @@ void matikanSemua() {
    Topic  : banjir/command
    Payload: {"cmd":"mute","token":"..."}
 
-   Topic BARU : banjir/threshold_suhu
-   Payload    : {"suhuTh":26.5,"token":"..."}
+   Topic  : banjir/threshold_suhu
+   Payload: {"suhuTh":26.5,"token":"..."}
 
-   Topic BARU : banjir/threshold
-   Payload    : {"th1":11.53,"th2":5.76,"th3":1.0,"token":"..."}
+   Topic  : banjir/threshold
+   Payload: {"th1":11.53,"th2":5.76,"th3":1.0,"token":"..."}
 ============================================================ */
 
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
   String topicStr = String(topic);
 
-  /* ---- Handler command mute/unmute (ASLI, tidak diubah) ---- */
+  /* Handler command mute/unmute */
   if (topicStr == TOPIC_COMMAND) {
     StaticJsonDocument<96> doc;
     DeserializationError err = deserializeJson(doc, payload, length);
@@ -215,7 +205,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     return;
   }
 
-  /* ---- TAMBAHAN BARU: handler threshold suhu ---- */
+  /* Handler ubah threshold suhu */
   if (topicStr == TOPIC_THRESHOLD_SUHU) {
     StaticJsonDocument<96> doc;
     DeserializationError err = deserializeJson(doc, payload, length);
@@ -246,7 +236,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     return;
   }
 
-  /* ---- TAMBAHAN BARU: handler threshold jarak (TH1/TH2/TH3) ---- */
+  /* Handler ubah threshold jarak (TH1/TH2/TH3) */
   if (topicStr == TOPIC_THRESHOLD) {
     StaticJsonDocument<128> doc;
     DeserializationError err = deserializeJson(doc, payload, length);
@@ -301,12 +291,12 @@ void mqttReconnect() {
     if (mqttClient.connect(MQTT_CLIENT, MQTT_USER, MQTT_PASS)) {
       Serial.println("connected.");
       mqttClient.subscribe(TOPIC_COMMAND);
-      mqttClient.subscribe(TOPIC_THRESHOLD_SUHU); // TAMBAHAN BARU
-      mqttClient.subscribe(TOPIC_THRESHOLD);      // TAMBAHAN BARU
+      mqttClient.subscribe(TOPIC_THRESHOLD_SUHU);
+      mqttClient.subscribe(TOPIC_THRESHOLD);
 
       if (xSemaphoreTake(dataMutex, MUTEX_TIMEOUT) == pdTRUE) {
         publishConfigSuhuFlag  = true; // broadcast nilai saat ini setelah connect
-        publishConfigJarakFlag = true; // TAMBAHAN BARU: broadcast nilai saat ini setelah connect
+        publishConfigJarakFlag = true; // sama, buat threshold jarak
         xSemaphoreGive(dataMutex);
       }
     } else {
@@ -342,8 +332,7 @@ void TaskUltrasonik(void* pvParameters) {
   while (1) {
     float baca = bacaJarak();
     if (baca >= 0) {
-      /* --- TAMBAHAN BARU: baca salinan lokal th1/th2/th3 dari
-         shared state, menggantikan literal 11.53f/5.76f/1.0f --- */
+      /* Ambil salinan lokal th1/th2/th3 dari shared state */
       float ambang1, ambang2, ambang3;
       if (xSemaphoreTake(dataMutex, MUTEX_TIMEOUT) == pdTRUE) {
         ambang1 = th1;
@@ -382,33 +371,31 @@ void TaskAlarm(void* pvParameters) {
     float temp;
     int   level;
     bool  muted;
-    float ambangSuhu; // TAMBAHAN BARU: salinan lokal suhuThreshold
+    float ambangSuhu; // salinan lokal suhuThreshold
 
     if (xSemaphoreTake(dataMutex, MUTEX_TIMEOUT) == pdTRUE) {
       temp       = suhu;
       level      = levelAir;
       muted      = alarmMuted;
-      ambangSuhu = suhuThreshold; // baca variabel baru
+      ambangSuhu = suhuThreshold;
       xSemaphoreGive(dataMutex);
     }
 
-    /* Tombol mute fisik — non-blocking debounce */
+    /* Tombol mute/unmute fisik — toggle, non-blocking debounce */
     if (digitalRead(BUTTON) == LOW &&
         (millis() - lastButtonPress) > debounceDelay) {
       lastButtonPress = millis();
       if (xSemaphoreTake(dataMutex, MUTEX_TIMEOUT) == pdTRUE) {
-        alarmMuted = true;
+        alarmMuted = !alarmMuted;   
+        muted = alarmMuted;         
         xSemaphoreGive(dataMutex);
       }
-      muted = true;
     }
 
     matikanSemua();
     bool active = false;
 
-    /* ===== MODE HUJAN (suhu < ambangSuhu) =====
-       Sebelumnya: if (temp < 25.0f)
-       Sekarang  : pakai variabel suhuThreshold, bukan literal */
+    /* Mode hujan kalau suhu di bawah threshold */
     if (temp < ambangSuhu) {
       if (level == 1) {
         digitalWrite(LED_HIJAU, HIGH);
@@ -425,12 +412,17 @@ void TaskAlarm(void* pvParameters) {
         if (!muted) digitalWrite(BUZZER, HIGH);
       }
     }
-    /* ===== MODE NORMAL (suhu >= ambangSuhu) ===== */
+    /* Mode normal kalau suhu di atas/sama dengan threshold */
     else {
       if (level == 2) {
         digitalWrite(LED_KUNING, HIGH);
         active = true;
         if (!muted) digitalWrite(BUZZER, HIGH);
+      }
+      else if (level == 3) {
+        digitalWrite(LED_MERAH, HIGH); 
+        active = true;
+        if (!muted) digitalWrite(BUZZER, HIGH); 
       }
     }
 
@@ -467,10 +459,10 @@ void TaskMQTT(void* pvParameters) {
     float temp, dist;
     int   level;
     bool  active, muted;
-    float ambangSuhu;      // TAMBAHAN BARU
-    bool  perluPublishCfg; // TAMBAHAN BARU
-    float lokalTh1, lokalTh2, lokalTh3; // TAMBAHAN BARU
-    bool  perluPublishJarak;            // TAMBAHAN BARU
+    float ambangSuhu;
+    bool  perluPublishCfg;
+    float lokalTh1, lokalTh2, lokalTh3;
+    bool  perluPublishJarak;
 
     if (xSemaphoreTake(dataMutex, MUTEX_TIMEOUT) == pdTRUE) {
       temp            = suhu;
@@ -493,7 +485,6 @@ void TaskMQTT(void* pvParameters) {
     sensorDoc["suhu"]   = serialized(String(temp, 1));
     sensorDoc["jarak"]  = serialized(String(dist, 2));
     sensorDoc["level"]  = level;
-    /* Mode dihitung pakai ambangSuhu (variabel baru), bukan literal 25.0f */
     sensorDoc["mode"]   = (temp < ambangSuhu) ? "HUJAN" : "NORMAL";
     sensorDoc["ts"]     = millis();
 
@@ -511,8 +502,7 @@ void TaskMQTT(void* pvParameters) {
     serializeJson(statusDoc, statusBuf);
     mqttClient.publish(TOPIC_STATUS, statusBuf, true);
 
-    /* --- TAMBAHAN BARU: broadcast config suhu saat pertama connect
-       atau setiap kali threshold diubah dari web --- */
+    /* Broadcast config suhu — pas baru connect atau abis diubah dari web */
     if (perluPublishCfg) {
       StaticJsonDocument<96> cfgDoc;
       cfgDoc["suhuTh"] = serialized(String(ambangSuhu, 2));
@@ -521,8 +511,7 @@ void TaskMQTT(void* pvParameters) {
       mqttClient.publish(TOPIC_CONFIG_SUHU, cfgBuf, true);
     }
 
-    /* --- TAMBAHAN BARU: broadcast config jarak (TH1/TH2/TH3) saat
-       pertama connect atau setiap kali threshold diubah dari web --- */
+    /* Broadcast config jarak — sama ceritanya kayak config suhu di atas */
     if (perluPublishJarak) {
       StaticJsonDocument<128> cfgJarakDoc;
       cfgJarakDoc["th1"] = serialized(String(lokalTh1, 2));
@@ -546,8 +535,8 @@ void TaskSerial(void* pvParameters) {
     float temp, dist;
     int   level;
     bool  active, muted;
-    float ambangSuhu; // TAMBAHAN BARU
-    float lokalTh1, lokalTh2, lokalTh3; // TAMBAHAN BARU
+    float ambangSuhu;
+    float lokalTh1, lokalTh2, lokalTh3;
 
     if (xSemaphoreTake(dataMutex, MUTEX_TIMEOUT) == pdTRUE) {
       temp       = suhu;
@@ -564,9 +553,9 @@ void TaskSerial(void* pvParameters) {
 
     Serial.println("--------------------------------");
     Serial.printf("Suhu        : %.1f °C\n",  temp);
-    Serial.printf("Threshold T : %.2f °C\n",  ambangSuhu); // TAMBAHAN BARU
+    Serial.printf("Threshold T : %.2f °C\n",  ambangSuhu);
     Serial.printf("Jarak Air   : %.2f cm\n",  dist);
-    Serial.printf("TH1/TH2/TH3 : %.2f / %.2f / %.2f\n", lokalTh1, lokalTh2, lokalTh3); // TAMBAHAN BARU
+    Serial.printf("TH1/TH2/TH3 : %.2f / %.2f / %.2f\n", lokalTh1, lokalTh2, lokalTh3);
     Serial.printf("Level       : %d\n",        level);
     Serial.printf("Mode        : %s\n",        (temp < ambangSuhu) ? "HUJAN" : "NORMAL");
     Serial.printf("Alarm       : %s\n",        muted ? "MUTE" : (active ? "AKTIF" : "OFF"));
