@@ -65,6 +65,29 @@ Tabel berikut menjelaskan skema perkabelan dari sensor, tombol, LED, dan buzzer 
 
 ---
 
+## 🎬 Demo
+
+[![FloodWatch Demo](assets/dashboard1.png)](https://youtu.be/ljGdHeELtWI)
+
+> Klik gambar di atas atau [tonton langsung di YouTube](https://youtu.be/ljGdHeELtWI) untuk melihat alat dan dashboard bekerja secara real-time.
+
+---
+
+## 📸 Tampilan
+
+### Web Dashboard
+
+![Tampilan Web Dashboard](assets/dashboard1.png)
+![Tampilan Web Dashboard](assets/dashboard2.png)
+*Dashboard real-time menampilkan suhu, jarak sensor, level air, mode sistem, dan kontrol alarm.*
+
+### Perangkat Fisik
+
+![Foto Alat FloodWatch](assets/alat.jpeg)
+*Rangkaian ESP32 dengan sensor DHT22, HC-SR04, LED indikator, buzzer, dan push button.*
+
+---
+
 ## 🌟 Fitur Utama Sistem
 
 1. **Multitasking FreeRTOS (ESP32)**:

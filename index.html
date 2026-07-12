@@ -19,7 +19,7 @@
 *,*::before,*::after{box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;margin:0}
 
-/* TOPBAR */
+/* topbar */
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
 .brand{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:.97rem;letter-spacing:.03em;color:var(--text);text-decoration:none}
 .brand-dot{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.88rem}
@@ -28,20 +28,20 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .cdot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
 .cdot.err{background:var(--red);box-shadow:0 0 6px var(--red)}
 
-/* LAYOUT */
+/* layout umum */
 .pw{max-width:1260px;margin:0 auto;padding:1.75rem 1.25rem 4rem}
 
-/* ALERT BANNER */
+/* banner peringatan */
 .abanner{display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:.8rem 1.1rem;margin-bottom:1.5rem;align-items:center;gap:.7rem;animation:pb 1.6s infinite}
 .abanner.show{display:flex}
 @keyframes pb{0%,100%{border-color:rgba(239,68,68,.35)}50%{border-color:rgba(239,68,68,.85)}}
 .abanner .ai{font-size:1.25rem;color:var(--red)}
 .abanner .at{flex:1;font-size:.88rem;font-weight:500;color:#fca5a5}
 
-/* SECTION LABEL */
+/* label section */
 .slabel{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:.7rem}
 
-/* METRIC CARD */
+/* kartu metrik sensor */
 .mc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;position:relative;overflow:hidden;transition:border-color .2s}
 .mc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-dim) 0%,transparent 60%);opacity:0;transition:opacity .3s}
 .mc:hover::before{opacity:1}
@@ -51,14 +51,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .mc-unit{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-left:.18rem}
 .mc-lbl{font-size:.77rem;color:var(--muted);margin-top:.3rem}
 
-/* GAUGE */
+/* gauge level air */
 .gauge-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem}
 .gauge-bars{display:flex;align-items:flex-end;gap:.45rem;height:88px;margin:1rem 0 1.5rem}
 .gbar{flex:1;border-radius:4px 4px 0 0;transition:height .55s cubic-bezier(.4,0,.2,1),background .4s;position:relative}
 .gbar::after{content:attr(data-label);position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--muted);white-space:nowrap}
 .gauge-desc{font-size:.8rem;color:var(--muted);margin-top:.2rem}
 
-/* STATUS PANEL */
+/* panel status */
 .sp{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem}
 .bm,.ba{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--mono);font-size:.76rem;font-weight:600;padding:.38rem .85rem;border-radius:6px;letter-spacing:.05em}
 .bm.hujan{background:rgba(59,130,246,.14);color:#93c5fd;border:1px solid rgba(59,130,246,.28)}
@@ -67,7 +67,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .ba.active{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.28)}
 .ba.muted{background:rgba(234,179,8,.14);color:#fde047;border:1px solid rgba(234,179,8,.28)}
 
-/* LED */
+/* indikator led */
 .led-row{display:flex;gap:.9rem;align-items:center;margin-top:.85rem}
 .led{width:13px;height:13px;border-radius:50%;background:#1e293b;border:1px solid #334155;transition:background .3s,box-shadow .3s}
 .led.g{background:var(--green);box-shadow:0 0 8px var(--green),0 0 18px rgba(34,197,94,.28)}
@@ -75,7 +75,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .led.r{background:var(--red);box-shadow:0 0 8px var(--red),0 0 18px rgba(239,68,68,.28)}
 .led-lbl{font-size:.76rem;color:var(--muted)}
 
-/* THRESHOLD PANEL */
+/* panel threshold jarak */
 .tp{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem}
 .th-visual{position:relative;height:52px;background:var(--surface2);border-radius:8px;overflow:hidden;margin:1rem 0 .5rem;border:1px solid var(--border)}
 .th-seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.65rem;font-weight:600;transition:left .4s,width .4s}
@@ -104,7 +104,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .th-ok{font-family:var(--mono);font-size:.72rem;color:#86efac;margin-top:.5rem;display:none}
 .th-ok.show{display:block}
 
-/* TEMP THRESHOLD PANEL (mirrors distance panel, slimmer) */
+/* panel threshold suhu, model sama dengan panel jarak tapi lebih ramping */
 .tsp{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem}
 .tsp-visual{position:relative;height:40px;background:var(--surface2);border-radius:8px;overflow:hidden;margin:1rem 0 1.6rem;border:1px solid var(--border)}
 .tsp-seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.65rem;font-weight:600;transition:left .4s,width .4s}
@@ -119,7 +119,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 .tsp-field input:focus{border-color:var(--accent)}
 .tsp-field input.err{border-color:var(--red)}
 
-/* LOG */
+/* log aktivitas */
 .lp{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .lh{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .lh h6{margin:0;font-size:.83rem;font-weight:600}
@@ -142,7 +142,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 </head>
 <body>
 
-<!-- TOPBAR -->
+<!-- topbar -->
 <div class="topbar">
   <a class="brand" href="#">
     <span class="brand-dot">🌊</span>FloodWatch
@@ -155,14 +155,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 
 <div class="pw">
 
-  <!-- ALERT BANNER -->
+  <!-- banner peringatan kalau alarm aktif -->
   <div class="abanner" id="abanner">
     <span class="ai"><i class="bi bi-exclamation-triangle-fill"></i></span>
     <span class="at" id="atxt">Kondisi kritis terdeteksi!</span>
     <button class="btn-action" onclick="sendCmd('mute')"><i class="bi bi-volume-mute-fill"></i> Mute</button>
   </div>
 
-  <!-- METRIC CARDS -->
+  <!-- kartu metrik sensor -->
   <p class="slabel">Sensor Langsung</p>
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
@@ -195,7 +195,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
     </div>
   </div>
 
-  <!-- ROW 2: gauge + status + remote -->
+  <!-- baris kedua: gauge, status, dan kontrol alarm -->
   <div class="row g-3 mb-4">
     <div class="col-md-4">
       <div class="gauge-wrap h-100">
@@ -220,7 +220,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
           <span class="ba off" id="bAlarm">OFF</span>
         </div>
         <div class="mc-lbl mb-1">Indikator LED</div>
-        <div class="led-row"><div class="led" id="lHijau"></div><span class="led-lbl">Hijau — Normal</span></div>
+        <div class="led-row"><div class="led" id="lHijau"></div><span class="led-lbl">Hijau — Aman</span></div>
         <div class="led-row"><div class="led" id="lKuning"></div><span class="led-lbl">Kuning — Waspada</span></div>
         <div class="led-row"><div class="led" id="lMerah"></div><span class="led-lbl">Merah — Bahaya</span></div>
       </div>
@@ -238,7 +238,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
     </div>
   </div>
 
-  <!-- THRESHOLD CONTROLLER: JARAK + SUHU -->
+  <!-- konfigurasi threshold: jarak & suhu -->
   <div class="row g-3 mb-4">
     <div class="col-lg-8">
       <p class="slabel">Konfigurasi Threshold Jarak</p>
@@ -250,7 +250,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
               Wajib: <code style="color:#93c5fd">TH1 &gt; TH2 &gt; TH3 &gt; 0</code>. Nilai dikirim ke ESP32 dan berlaku langsung.
             </p>
 
-            <!-- Visual bar threshold -->
+            <!-- visual bar threshold -->
             <div class="th-visual" id="thVisual">
               <div class="th-seg s1" id="seg1">L1</div>
               <div class="th-seg s2" id="seg2">L2</div>
@@ -261,7 +261,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
             </div>
             <div style="height:22px"></div>
 
-            <!-- Input fields -->
+            <!-- input field threshold -->
             <div class="th-input-row">
               <div class="th-field">
                 <label>TH1 — Level 0→1 (cm)</label>
@@ -317,7 +317,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
       </div>
     </div>
 
-    <!-- TEMP THRESHOLD PANEL (BARU) -->
+    <!-- panel threshold suhu -->
     <div class="col-lg-4">
       <p class="slabel">Konfigurasi Threshold Suhu</p>
       <div class="tsp h-100 d-flex flex-column">
@@ -361,7 +361,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
     </div>
   </div>
 
-  <!-- LOG -->
+  <!-- log aktivitas -->
   <p class="slabel">Log Aktivitas</p>
   <div class="lp">
     <div class="lh">
@@ -376,14 +376,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:1
 </div><!-- /pw -->
 
 <script>
-/* ── CONFIG ── */
+/* config broker & topic MQTT */
 const BROKER = 'wss://tugas-sam:hAbkxRaWAGqvp4W4@tugas-sam.cloud.shiftr.io/mqtt';
 const T_SENSOR       = 'banjir/sensor';
 const T_STATUS       = 'banjir/status';
 const T_CONFIG       = 'banjir/config';
 const T_COMMAND      = 'banjir/command';
 const T_THRESHOLD    = 'banjir/threshold';
-/* --- TAMBAHAN BARU: topic threshold suhu (sesuai firmware) --- */
+/* topic threshold suhu, harus sinkron sama nama topic di firmware */
 const T_THRESHOLD_SUHU = 'banjir/threshold_suhu';
 const T_CONFIG_SUHU     = 'banjir/config_suhu';
 
@@ -391,13 +391,13 @@ const T_CONFIG_SUHU     = 'banjir/config_suhu';
    supaya perintah mute/unmute dari web ini diterima oleh alat. */
 const COMMAND_TOKEN = 'Bnjr2026!x9Qz';
 
-/* ── STATE ── */
+/* state global */
 let client = null, connected = false;
 let curLevel = 0, curMode = 'NORMAL';
 let devTH1 = 11.53, devTH2 = 5.76, devTH3 = 1.0;
-let devTSuhu = 25.0; // TAMBAHAN BARU: threshold suhu aktif di device
+let devTSuhu = 25.0; // threshold suhu yang lagi aktif di device
 
-/* ── MQTT ── */
+/* koneksi & handler MQTT */
 function connectMQTT() {
   client = mqtt.connect(BROKER, {
     clientId: 'web-' + Math.random().toString(36).substr(2,6),
@@ -418,12 +418,12 @@ function connectMQTT() {
       if (topic === T_SENSOR)       handleSensor(p);
       if (topic === T_STATUS)       handleStatus(p);
       if (topic === T_CONFIG)       handleConfig(p);
-      if (topic === T_CONFIG_SUHU)  handleConfigSuhu(p); // TAMBAHAN BARU
+      if (topic === T_CONFIG_SUHU)  handleConfigSuhu(p);
     } catch(e) { addLog('Parse error: '+e.message,'w'); }
   });
 }
 
-/* ── HANDLERS ── */
+/* handler pesan masuk */
 function handleSensor(d) {
   set('vSuhu',  d.suhu  ?? '--');
   set('vJarak', d.jarak ?? '--');
@@ -469,7 +469,7 @@ function handleConfig(d) {
   set('dTH1', t1.toFixed(2));
   set('dTH2', t2.toFixed(2));
   set('dTH3', t3.toFixed(2));
-  // Sync input fields jika kosong
+  // isi input cuma kalau field-nya masih kosong, biar ga nimpa yang lagi diketik user
   const i1=document.getElementById('iTH1'), i2=document.getElementById('iTH2'), i3=document.getElementById('iTH3');
   if (!i1.value) i1.value = t1;
   if (!i2.value) i2.value = t2;
@@ -478,7 +478,7 @@ function handleConfig(d) {
   addLog(`Config sync dari device: TH1=${t1} TH2=${t2} TH3=${t3}`, 's');
 }
 
-/* --- TAMBAHAN BARU: handler config threshold suhu dari device --- */
+/* handler config threshold suhu yang di-broadcast device */
 function handleConfigSuhu(d) {
   const t = parseFloat(d.suhuTh);
   if (isNaN(t)) return;
@@ -490,7 +490,7 @@ function handleConfigSuhu(d) {
   addLog(`Config suhu sync dari device: ${t.toFixed(1)}°C`, 's');
 }
 
-/* ── GAUGE ── */
+/* gauge level air */
 const gMeta = [
   {h:'25%', bg:'#22c55e', desc:'Aman — tidak ada air / level rendah'},
   {h:'62%', bg:'#eab308', desc:'Waspada — level air sedang'},
@@ -499,41 +499,40 @@ const gMeta = [
 /* Level mentah dari sensor tetap 0-3 (4 level), tapi ditampilkan
    sebagai 3 kategori: 0→Aman, 1→Waspada, 2 dan 3→Bahaya. */
 function levelToCategory(lv) {
-  if (lv <= 0) return 0;
-  if (lv === 1) return 1;
-  return 2; // level 2 & 3 sama-sama Bahaya
+  if (lv <= 1) return 0; // level 0 & 1 sama-sama Aman (LED hijau)
+  if (lv === 2) return 1; // level 2 = Waspada (LED kuning)
+  return 2; // level 3 = Bahaya (LED merah + alarm)
 }
 function updateGauge(lv) {
   const cat = levelToCategory(lv);
   for(let i=0;i<=2;i++){
     const b=document.getElementById('bar'+i);
-    if(i<=cat){b.style.height=gMeta[i].h;b.style.background=gMeta[i].bg;}
+    if(i===cat){b.style.height=gMeta[i].h;b.style.background=gMeta[i].bg;}
     else{b.style.height='18%';b.style.background='#1e293b';}
   }
   set('gaugeDesc', gMeta[cat]?.desc || '--');
 }
 
-/* ── LEDS ── */
+/* indikator LED */
 function updateLEDs(lv, mode) {
   let g=false,y=false,r=false;
   if(mode==='HUJAN'){if(lv>=1)g=true;if(lv>=2)y=true;if(lv>=3)r=true;}
-  else {if(lv===2)y=true;}
+  else {if(lv===2)y=true;if(lv===3){r=true;}}
   setLED('lHijau',g,'g'); setLED('lKuning',y,'y'); setLED('lMerah',r,'r');
 }
 function setLED(id,on,cls){
   document.getElementById(id).className='led'+(on?' '+cls:'');
 }
 
-/* ── THRESHOLD VISUAL ──
-   Bar digambar dari kiri (L1/Aman) ke kanan (L3/Bahaya).
-   Level 0 tidak ditampilkan sebagai segmen terpisah (tidak dipakai);
-   area di luar TH1 melebur ke dalam segmen L1 (Aman) di sisi kiri. */
+/* Bar digambar dari kiri (L1/Aman) ke kanan (L3/Bahaya).
+   Level 0 ga dipakai sebagai segmen terpisah; area di luar TH1
+   melebur ke segmen L1 (Aman) di sisi kiri. */
 function updateThVisual(th1, th2, th3) {
   const maxCm = th1 * 1.12;
   const pct = v => Math.max(0, Math.min(100, (v / maxCm) * 100));
 
   const p1 = pct(th1), p2 = pct(th2), p3 = pct(th3);
-  const s3w = p3, s2w = p2 - p3, s1w = 100 - p2; // s1 menyerap sisa area (dulu milik L0)
+  const s3w = p3, s2w = p2 - p3, s1w = 100 - p2; // s1 nyerap sisa area (dulu punya L0)
 
   styleSegment('seg1', 0,             s1w);
   styleSegment('seg2', s1w,           s2w);
@@ -554,12 +553,12 @@ function styleMark(id, pos, lbl){
   el.querySelector('.th-marker-lbl').textContent=lbl;
 }
 
-/* --- TAMBAHAN BARU: visual bar threshold suhu ---
-   Skala tetap 0–45°C supaya posisi marker konsisten & mudah dibaca. */
+/* visual bar threshold suhu — skala tetap 0–45°C biar posisi
+   marker konsisten dan gampang dibaca */
 function updateTspVisual(tSuhu) {
   const MIN = 0, MAX = 45;
   const pct = Math.max(0, Math.min(100, ((tSuhu - MIN) / (MAX - MIN)) * 100));
-  // HUJAN = suhu < threshold → segmen kiri (dari 0 sampai posisi marker)
+  // HUJAN = suhu di bawah threshold → segmen kiri (dari 0 sampai posisi marker)
   const hujanEl  = document.getElementById('tsSegHujan');
   const normalEl = document.getElementById('tsSegNormal');
   hujanEl.style.left = '0%';
@@ -574,7 +573,7 @@ function updateTspVisual(tSuhu) {
   document.getElementById('tsMarkerLbl').textContent = tSuhu.toFixed(1) + '°C';
 }
 
-/* ── THRESHOLD APPLY (JARAK) ── */
+/* apply threshold jarak ke device */
 function applyThreshold() {
   const t1=parseFloat(document.getElementById('iTH1').value);
   const t2=parseFloat(document.getElementById('iTH2').value);
@@ -619,7 +618,7 @@ function showThErr(msg){
   document.getElementById('thErr').classList.add('show');
 }
 
-/* --- TAMBAHAN BARU: apply / reset threshold suhu --- */
+/* apply / reset threshold suhu */
 function applyTempThreshold() {
   const t = parseFloat(document.getElementById('iTSuhu').value);
   const errEl = document.getElementById('tsErr');
@@ -656,7 +655,7 @@ function showTsErr(msg){
   document.getElementById('tsErr').classList.add('show');
 }
 
-// Live preview threshold visual as user types (JARAK)
+// preview visual threshold jarak langsung pas user ngetik
 ['iTH1','iTH2','iTH3'].forEach(id=>{
   document.getElementById(id).addEventListener('input',()=>{
     const t1=parseFloat(document.getElementById('iTH1').value)||devTH1;
@@ -666,22 +665,20 @@ function showTsErr(msg){
   });
 });
 
-// Live preview threshold visual as user types (SUHU) — TAMBAHAN BARU
+// preview visual threshold suhu langsung pas user ngetik
 document.getElementById('iTSuhu').addEventListener('input', () => {
   const t = parseFloat(document.getElementById('iTSuhu').value);
   if (!isNaN(t) && t >= 0 && t <= 60) updateTspVisual(t);
 });
 
-/* ── COMMAND ──
-   Setiap perintah mute/unmute otomatis disertai token, supaya
-   firmware ESP32 mau memprosesnya. */
+/* kirim command mute/unmute, selalu disertai token biar diterima firmware */
 function sendCmd(cmd) {
   if(!connected){addLog('Tidak terhubung — perintah dibatalkan','d');return;}
   client.publish(T_COMMAND, JSON.stringify({cmd, token: COMMAND_TOKEN}), {qos:1});
   addLog('Perintah dikirim: '+cmd.toUpperCase(),'w');
 }
 
-/* ── HELPERS ── */
+/* helper umum */
 function set(id,val){const e=document.getElementById(id);if(e)e.textContent=val;}
 function setConn(ok){
   document.getElementById('cdot').className='cdot '+(ok?'ok':'err');
@@ -703,10 +700,10 @@ function addLog(msg, type='i') {
 }
 function clearLog(){document.getElementById('logBody').innerHTML='';addLog('Log dibersihkan');}
 
-/* ── INIT ── */
+/* inisialisasi awal */
 setCmdButtons(false);
 updateThVisual(devTH1, devTH2, devTH3);
-updateTspVisual(devTSuhu); // TAMBAHAN BARU
+updateTspVisual(devTSuhu);
 connectMQTT();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
